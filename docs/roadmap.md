@@ -11,7 +11,7 @@ Launch goal: v0.6, a full replacement for the vendor driver on the MK75, over al
 | 5. Editor and profiles | Drafts, undo, diff, restore points, import and export | Done |
 | 6. Keys and macros | Remap, FN1, wheel and macros verified on hardware | Remaps passed on all connections, FN1 on both radio ones, macros on USB-C. Wheel not tried |
 | 7. Other connections | USB-C and Bluetooth configure the keyboard | Done |
-| 8. Launch | Everything under "Before launch" | Next |
+| 8. Launch | Everything under "Before launch" | Done, v0.6 beta |
 | 9. Extras | Each item under "After launch" | Planned |
 
 ## Before launch
@@ -19,7 +19,7 @@ Launch goal: v0.6, a full replacement for the vendor driver on the MK75, over al
 2. ~~Remove preview leftovers, set the version, point the footer at the repository, use relative asset paths.~~ Done 2026-12-25.
 3. ~~Final pass on speed and animations.~~ Done 2026-12-25.
 4. ~~First commit and public GitHub repository `MeHashOnHold/webmk75`.~~ Done 2026-12-25.
-5. With the owner's OK: HTTPS hosting, so people can use it without installing anything.
+5. ~~HTTPS hosting.~~ Live at <https://webmk75.pages.dev> since 2026-12-25 (Cloudflare Pages, builds every push to `main`, needs `NODE_VERSION=24`).
 
 ## After launch
 Agreed with the owner on 2026-12-24. They will be built, but do not block launch. Version 1.0 comes after polishing with real use.

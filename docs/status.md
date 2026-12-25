@@ -1,6 +1,6 @@
 # Status
 
-v0.6 beta, published on GitHub on 2026-12-25. Update this after each milestone, with evidence. The [hardware checklist](testing.md#hardware-checklist) passed on the owner's keyboard over USB-C, 2.4 GHz and Bluetooth on 2026-12-25, apart from the gaps below. Next: the web page, then the battery check below 100%.
+v0.6 beta, published on 2026-12-25 on GitHub and at <https://webmk75.pages.dev>. Update this after each milestone, with evidence. The [hardware checklist](testing.md#hardware-checklist) passed on the owner's keyboard over USB-C, 2.4 GHz and Bluetooth on 2026-12-25, apart from the gaps below. Next: the battery check below 100%.
 
 ## Proven on the real keyboard
 
@@ -28,6 +28,8 @@ Tested revisions: 2.4 GHz 3001, Bluetooth 6701, USB-C 2008.
 - In "Until any key is pressed" the page did not receive the Shift press that should have stopped the macro. Either the keyboard swallows it or something else stopped it.
 
 ## History
+
+**2026-12-25 · Website.** Live on Cloudflare Pages. All 4 files are byte-identical to the local build, and the page loads in headless Edge with no errors and WebHID allowed. Connecting a keyboard on that address has not been reported yet.
 
 **2026-12-25 · Owner feedback after the comparison.** The Side LED switch is back above the board, the knob choices are written in full, and the preview is titled LINGBAO MK75 Live Preview, without the state badge. New setting: edits can apply by themselves. 182 of 182 tests passed. The board keeps its size at 13 window widths from 480 to 1920 px. Simulation only.
 
