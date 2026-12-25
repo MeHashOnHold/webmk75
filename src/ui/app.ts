@@ -109,7 +109,7 @@ function mark() {
     b.classList.toggle('selected', mapping && selected === k.id)
     b.classList.toggle('changed', mapping && p.maps[layer][k.id] !== undefined)
     b.classList.toggle('empty', mapping && !!layer && !label && !protectedKey(k.id))
-    b.classList.toggle('painted', !!p.paint[k.id] && (tab === 'paint' || p.light.mode === SELF_DEFINE))
+    b.classList.toggle('painted', tab === 'paint' && !!p.paint[k.id])
     const face = b.querySelector<HTMLElement>('.face')!
     const text = mapping && label ? legend(label) : undefined
     if (face.dataset.fn !== text) {
