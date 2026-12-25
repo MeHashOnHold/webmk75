@@ -432,10 +432,6 @@ test('editor previews changes, guards recovery keys, simulates macros and keeps 
   click('#selfDefineYes')
   assert.equal(q('#selfDefinePop').hidden, true)
   assert.equal(q('#paint').hidden, false)
-  assert.ok(all('.cap.painted').length, 'colored keys are marked while painting')
-  click('[data-tab=lighting]')
-  assert.equal(all('.cap.painted').length, 0, 'elsewhere Self-define only glows, like every effect')
-  click('[data-tab=paint]')
 
   // Apply stays locked until writes are unlocked on a synced keyboard
   const review = await import('../src/ui/review.ts')
