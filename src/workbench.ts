@@ -403,8 +403,8 @@ export function createWorkbench(host: WorkbenchHost) {
     autoPaused = false
     selectOne('autoApply', on ? 0 : 1)
     $('autoApplyInfo').textContent = on
-      ? 'Starts about 2 seconds after your last edit, once you allow writing in Review. Every change is still backed up and checked. Over Bluetooth it takes about 15 seconds.'
-      : 'Nothing reaches the keyboard until you click Apply in Review.'
+      ? 'Starts about 2 seconds after your last edit, once you allow writing in the Apply window. Every change is still backed up and checked. Over Bluetooth it takes about 15 seconds.'
+      : 'Nothing reaches the keyboard until you click Apply.'
     publishDevice()
   }
 

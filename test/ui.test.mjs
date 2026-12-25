@@ -360,7 +360,7 @@ test('editor previews changes, guards recovery keys, simulates macros and keeps 
   assert.equal(q('#speedOut').textContent, '3 / 4')
   assert.equal(q('#colorful').getAttribute('aria-pressed'), 'false')
 
-  // Draft edits appear on the Review button, on their tabs and in the review window
+  // Draft edits appear on the Apply button, on their tabs and in its window
   side('Off')
   click('[data-tab=keys]')
   click('#layers button:first-child')
@@ -375,7 +375,7 @@ test('editor previews changes, guards recovery keys, simulates macros and keeps 
   assert.ok(Number(q('#reviewCount').textContent) >= 4)
   assert.deepEqual([q('[data-tab=keys]').dataset.count, q('[data-tab=macros]').dataset.count], ['1', undefined])
 
-  // Open via the Review button and verify its sections
+  // Open via the Apply button and verify its sections
   click('#reviewBtn')
   assert.equal(q('#dryRunDialog').hasAttribute('open'), true)
   // Modal open blocks Ctrl+Z shortcut
@@ -387,7 +387,7 @@ test('editor previews changes, guards recovery keys, simulates macros and keeps 
   click('#dryRunClose')
   assert.equal(q('#dryRunDialog').hasAttribute('open'), false)
 
-  // Open via Settings modal "Review Changes (Dry-Run)" button & verify restore points
+  // Open via Settings modal "Apply changes" button & verify restore points
   click('#settings')
   assert.equal(q('#preferences').hasAttribute('open'), true)
   click('#snapshot')
