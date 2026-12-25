@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+*.pcap*
+*.dct
+*.dse
+# Raw vendor-driver analysis. Local only, never published.
+docs/re/

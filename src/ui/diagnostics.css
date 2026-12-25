@@ -1,0 +1,115 @@
+#diagnostics {
+  width: min(94vw, 960px);
+  line-height: 1.5;
+  scrollbar-width: thin;
+}
+#diagnostics
+  :is(
+    .heading,
+    .actions,
+    .compare-head,
+    .compare-controls,
+    .trial-fields,
+    .mapper-title-row,
+    .mapper-bar,
+    .prompt-main,
+    .status,
+    dl > div
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#diagnostics :is(.heading, .compare-head, .compare-controls, .mapper-bar, dl > div) {
+  justify-content: space-between;
+}
+#diagnostics :is(.summary, .panels section, #comparison, #mapper, details, .history, .prompt-card) {
+  padding: 14px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 12px 0;
+}
+#diagnostics .heading {
+  flex-direction: row;
+}
+#diagnostics .panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 10px;
+}
+#diagnostics .hw-workbench {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+#diagnostics .hw-workbench .dryrun-card {
+  margin: 0;
+  align-content: start;
+}
+#diagnostics :is(dl, dd, ol) {
+  margin: 0;
+}
+#diagnostics :is(.badge, .done, #state, #count) {
+  color: var(--ok);
+}
+#diagnostics :is(.badge, kbd, pre, textarea, dd) {
+  font-family: var(--mono);
+}
+#diagnostics :is(label, small, time) {
+  color: var(--sub);
+  margin-right: 8px;
+}
+#diagnostics :is(input, select, textarea) {
+  max-width: 100%;
+  background: var(--bar);
+}
+#diagnostics :is(input[type='checkbox']) {
+  height: auto;
+}
+#diagnostics :is(textarea, table) {
+  width: 100%;
+  text-align: left;
+}
+#diagnostics :is(pre, #mapper-log, #results, #trials) {
+  overflow: auto;
+}
+#diagnostics th,
+#diagnostics td {
+  padding: 5px;
+  border-bottom: 1px solid var(--edge);
+}
+#diagnostics .actions {
+  margin: 6px 0;
+}
+#diagnostics :is(#connect, #capture, #mapper-start, #mapper-accept) {
+  background: var(--hi);
+  color: var(--ink);
+}
+#diagnostics svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+#diagnostics :is(.active, .mismatch, .current) {
+  color: var(--hi);
+  font-weight: 600;
+}
+#diagnostics .offset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#diagnostics summary {
+  cursor: pointer;
+}
+#diagnostics :is(.prompt-main, .mapper-title-row) {
+  flex: 1;
+}
+#diagnostics :is(section, div) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

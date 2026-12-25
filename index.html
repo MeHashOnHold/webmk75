@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>WebMK75 · LINGBAO MK75</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand inline">
+        <span class="brand-mark inline" id="brandMark" aria-hidden="true"></span>WebMK75
+      </div>
+      <span class="divider"></span><span class="description sub">Web-Utility Driver for LINGBAO MK75</span>
+      <span id="status" role="status" class="push inline status" data-state="demo">Not connected</span>
+      <button class="primary" id="pair">Connect</button>
+      <span class="divider"></span>
+      <div class="row profile">
+        <label class="sub" for="profile">Profile</label
+        ><select id="profile" aria-label="Profile">
+          <option>Default</option>
+          <option>Gaming</option>
+          <option>Coding</option>
+        </select>
+      </div>
+      <div class="theme">
+        <button id="theme" title="Choose colorway" aria-controls="colorways" aria-expanded="false"></button>
+        <div id="colorways" hidden></div>
+      </div>
+      <button class="flat" data-icon="settings" id="settings" aria-label="Settings"></button>
+    </header>
+    <nav aria-label="Configuration">
+      <div class="nav-left row">
+        <div class="row" id="layerBox">
+          <span class="sub">Layer</span>
+          <div class="segment" id="layers" role="group" aria-label="Layer">
+            <button class="on">Base</button><button>FN1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-tabs row" role="group" aria-label="Configuration tabs">
+        <button class="tab on" data-icon="sun" data-tab="lighting">Lighting</button>
+        <button class="tab" data-icon="keyboard" data-tab="keys">Keymap</button>
+        <button class="tab" data-icon="grid" data-tab="paint">Per-Key RGB</button>
+        <button class="tab" data-icon="macro" data-tab="macros">Macros</button>
+        <button class="tab" data-icon="gauge" data-tab="performance">Performance</button>
+      </div>
+
+      <div class="row nav-actions">
+        <div
+          id="batteryPill"
+          class="battery-pill inline"
+          role="status"
+          aria-label="Keyboard battery"
+          title="Connect the MK75 to read its battery level."
+        >
+          <span class="battery-meter" aria-hidden="true"><i id="batteryFill"></i></span>
+          <span id="batteryText" class="mono">—</span>
+        </div>
+        <button id="save" class="primary" hidden>Save</button>
+        <div class="row history-group" role="group" aria-label="Edit history">
+          <button
+            class="icon-btn"
+            id="undo"
+            data-icon="undo"
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+            disabled
+          ></button>
+          <button
+            class="icon-btn"
+            id="redo"
+            data-icon="redo"
+            aria-label="Redo"
+            title="Redo (Ctrl+Y)"
+            disabled
+          ></button>
+        </div>
+        <button id="reviewBtn" data-icon="diff" disabled>
+          <span id="reviewLabel">No changes</span><span id="reviewCount" class="diff-badge" hidden>0</span>
+        </button>
+      </div>
+    </nav>
+    <main>
+      <div id="studio">
+        <div class="title row spread">
+          <h1>LINGBAO MK75 Live Preview</h1>
+          <div class="inline preview-controls">
+            <span>Side LED</span>
+            <div class="segment" id="sidePower" role="group" aria-label="Side LED">
+              <button>On</button><button>Off</button>
+            </div>
+            <span id="knobLabel">Knob</span>
+            <div class="segment" id="knobModes" role="group" aria-label="Knob function">
+              <button>Volume</button><button>Brightness</button>
+            </div>
+            <button class="flat" id="knob" title="Switch knob between volume and brightness">
+              <span id="knobMode"></span><span id="knobValue"></span>
+            </button>
+            <button
+              class="flat"
+              id="soundBtn"
+              aria-label="Key switch sound: Off"
+              title="Key switch sound: Off"
+            ></button>
+            <button class="flat" id="pause"></button>
+          </div>
+        </div>
+        <div id="stage">
+          <div id="hwBanner" class="hw-banner" role="alert" aria-live="polite" hidden>
+            <span class="hw-banner-dot" aria-hidden="true"></span>
+            <div class="hw-banner-copy">
+              <strong class="hw-banner-title"></strong>
+              <span class="hw-banner-detail sub"></span>
+            </div>
+            <div class="row compact hw-banner-actions"></div>
+            <progress id="hwBannerBar" class="hw-banner-bar" max="100" value="0" hidden></progress>
+          </div>
+          <output id="hud" hidden></output>
+          <div id="product">
+            <div id="board" role="group" aria-label="Interactive keyboard. Arrow keys move between keys.">
+              <i class="side" id="left"></i><i class="side" id="right"></i>
+              <div class="hardware">
+                <div id="switch" role="group" aria-label="Preview connection mode">
+                  <button aria-label="2.4G"></button>
+                  <button aria-label="USB"></button>
+                  <button aria-label="BT"></button>
+                </div>
+                <div class="leds">
+                  <span><i id="capsLed"></i>CAPS</span><span><i id="winLed"></i>WIN</span
+                  ><span><i id="connLed"></i>CONN</span>
+                </div>
+                <button
+                  id="dial"
+                  aria-label="Preview knob"
+                  title="Click to mute · Drag, scroll or use arrow keys to rotate"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="dock" hidden></div>
+      </div>
+      <div id="panel">
+        <section id="lighting">
+          <div class="row spread">
+            <h2>Lighting effects</h2>
+            <button id="reset" class="reset flat" data-icon="reset">Reset</button>
+          </div>
+          <div class="lighting-layout">
+            <div id="effects"></div>
+            <div class="lighting-controls">
+              <div class="adjustments">
+                <div class="sliders">
+                  <div class="control">
+                    <label class="row" for="bright" data-icon="sun">Brightness</label
+                    ><input id="bright" type="range" min="0" max="4" step="1" /><output
+                      id="brightOut"
+                    ></output>
+                  </div>
+                  <div class="control">
+                    <label class="row" for="speed" data-icon="gauge">Speed</label
+                    ><input id="speed" type="range" min="0" max="4" step="1" /><output id="speedOut"></output>
+                  </div>
+                </div>
+                <div class="colorGroup">
+                  <div class="row color-head">
+                    <h3>Effect color</h3>
+                    <span id="lockHint" class="sub"></span>
+                    <div class="segment push" role="group" aria-label="Color mode">
+                      <button id="solidColor" type="button">Solid</button
+                      ><button id="colorful" type="button" aria-label="Colorful">Colorful</button>
+                    </div>
+                  </div>
+                  <fieldset id="colors" aria-label="Effect color"></fieldset>
+                </div>
+              </div>
+              <div class="row spread strip">
+                <h3>Side light</h3>
+                <div class="segment" id="sideModes">
+                  <button data-side="1">Wave</button><button data-side="2">Cycle</button
+                  ><button data-side="3">Solid</button><button data-side="4">Pulse</button
+                  ><button data-side="0">Off</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="keys" hidden>
+          <div class="row spread">
+            <h2>Key assignment</h2>
+            <button class="reset flat" data-icon="reset" id="restoreKey">Restore key</button>
+          </div>
+          <div class="keys-layout">
+            <div class="keys-meta">
+              <div class="box" id="inspect">
+                <kbd id="selected"></kbd>
+                <div><small>Default</small><strong id="original"></strong></div>
+                <div><small>Assigned</small><strong id="assigned"></strong></div>
+              </div>
+              <p id="guard" class="sub"></p>
+              <div id="changedKeys" class="choices" role="group" aria-label="Changed keys"></div>
+            </div>
+            <div class="keys-picker">
+              <div class="keys-picker-head">
+                <h3>Choose action</h3>
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Search all actions"
+                  aria-label="Search actions"
+                />
+              </div>
+              <div class="choices" id="categories"></div>
+              <div class="choices" id="modifiers" role="group" aria-label="Hold with the next key"></div>
+              <div id="actions"></div>
+            </div>
+          </div>
+        </section>
+        <section id="paint" hidden>
+          <div class="row spread"><h2>Per-key RGB</h2><output id="paintCount"></output></div>
+          <div class="paint-layout">
+            <div class="paint-tools">
+              <div class="segment" id="brush" role="group" aria-label="Tool">
+                <button>Paint</button><button>Erase</button><button>Eyedropper</button>
+              </div>
+              <div id="paints"></div>
+              <p class="sub">Drag across keys. One stroke is one undo.</p>
+              <div id="groups" class="choices" role="group" aria-label="Quick groups"></div>
+            </div>
+            <div class="paint-side">
+              <div class="box">
+                <h3>Colors in use</h3>
+                <div id="paintUses"></div>
+              </div>
+              <div class="box paint-summary">
+                <div class="row spread">
+                  <label for="typePaint">Paint by typing <small>Your keyboard's keys paint too.</small></label
+                  ><button class="toggle" id="typePaint" aria-label="Paint by typing" aria-pressed="false"></button>
+                </div>
+                <p class="sub">Your colors show while the effect is Self-define. Painting switches to it.</p>
+                <button id="showCustom">View in Lighting</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="macros" hidden>
+          <div class="row spread">
+            <h2>Macros</h2>
+            <button id="newMacro" data-icon="plus">New macro</button>
+          </div>
+          <div class="macros-layout">
+            <div class="box macros-config">
+              <div class="row macro-select-row">
+                <select class="flex" aria-label="Macro list" id="macroList"></select
+                ><input class="flex" aria-label="Macro name" id="macroName" maxlength="30" /><button
+                  class="flat"
+                  id="deleteMacro"
+                  data-icon="trash"
+                  aria-label="Delete macro"
+                ></button>
+              </div>
+              <div class="macro-budget">
+                <div class="row spread">
+                  <small>Profile budget · estimated</small><output id="budget"></output>
+                </div>
+                <progress aria-label="Macro memory" id="meter" max="4096"></progress>
+              </div>
+              <div class="row macro-run-row">
+                <select class="flex" id="loop" aria-label="Loop mode">
+                  <option>Repeat N times</option>
+                  <option>Until any key is pressed</option>
+                  <option>While held down</option></select
+                ><input type="number" id="cycles" aria-label="Cycles" min="1" max="255" /><button
+                  class="primary"
+                  id="simulate"
+                >
+                  Simulate
+                </button>
+              </div>
+              <div class="row spread macro-use-row">
+                <span id="macroUse" class="sub"></span><button id="assignMacro" data-icon="keyboard">Put it on a key</button>
+              </div>
+            </div>
+            <div class="macros-timeline">
+              <div class="row spread">
+                <h3>Timeline</h3>
+                <button data-icon="plus" id="addStep">Add step</button>
+              </div>
+              <p id="macroProblem" class="sub" role="status"></p>
+              <div id="timeline"></div>
+            </div>
+          </div>
+        </section>
+        <section id="performance" hidden>
+          <h2>Performance</h2>
+          <div class="perf-grid">
+            <div class="box perf-card">
+              <h3>Input &amp; power</h3>
+              <div class="row spread">
+                <label for="debounce">Debounce</label
+                ><select id="debounce">
+                  <option>1 Stage</option>
+                  <option>2 Stage</option>
+                  <option>3 Stage</option>
+                  <option>4 Stage</option>
+                  <option>5 Stage</option>
+                </select>
+              </div>
+              <div class="row spread">
+                <label for="sleep">Wireless sleep</label
+                ><select id="sleep"></select>
+              </div>
+            </div>
+            <div class="box perf-card">
+              <h3>Device</h3>
+              <div class="row spread">Transport<strong id="link"></strong></div>
+              <div class="row spread">Verification<strong id="verification"></strong></div>
+            </div>
+            <div class="box perf-card perf-tester">
+              <div class="row spread">
+                <h3>Key tester</h3>
+                <button class="toggle" id="tester" aria-label="Key tester"></button>
+              </div>
+              <div class="row spread">
+                <output id="tested">0 / 81 keys</output
+                ><button class="reset flat" data-icon="reset" id="clearTest">Clear</button>
+              </div>
+              <p id="testInfo" class="sub">Enable the tester to track distinct key presses.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span class="footer-note">Open-source WebHID utility · Not affiliated with LINGBAO</span>
+      <div class="footer-links row push">
+        <a
+          class="footer-btn"
+          title="WebMK75 on GitHub"
+          href="https://github.com/MeHashOnHold/webmk75"
+          target="_blank"
+          rel="noopener"
+          data-icon="github"
+          >GitHub</a
+        >
+        <button class="footer-btn" id="contribution" data-icon="branch">Contribution Guide</button>
+        <span class="divider"></span>
+        <span id="footerSafetyBadge" class="footer-badge inline mono" data-icon="shield"
+          ><span>v0.6 · <span id="footerSafetyText">Read-only</span></span></span
+        >
+      </div>
+    </footer>
+    <dialog id="preferences" aria-labelledby="prefTitle">
+      <div class="row spread">
+        <h2 id="prefTitle">Settings</h2>
+        <button class="flat close" data-icon="x" aria-label="Close settings"></button>
+      </div>
+      <hr />
+      <div class="row">
+        <h3 id="profileTitle">Profile</h3>
+        <button class="push" id="import">Import JSON</button><button id="export">Export JSON</button
+        ><input hidden type="file" id="file" accept=".json" />
+      </div>
+      <p>Exports include your macros. Do not share a file whose macros type a password.</p>
+      <div class="row">
+        <h3>Restore points</h3>
+        <button class="push" id="snapshot">Create point</button>
+      </div>
+      <div class="row">
+        <select id="points" class="flex" aria-label="Restore points"></select
+        ><button id="restore">Restore</button>
+      </div>
+      <hr />
+      <div class="row spread">
+        Save edits in this browser
+        <div class="segment" id="policy"><button>Automatically</button><button>When I click Save</button></div>
+      </div>
+      <p id="policyInfo"></p>
+      <div class="row spread">
+        Apply to the keyboard
+        <div class="segment" id="autoApply" role="group" aria-label="Apply to the keyboard"><button>Automatically</button><button>When I click Apply</button></div>
+      </div>
+      <p id="autoApplyInfo"></p>
+      <div class="row spread">
+        <span>Key switch sound</span>
+        <div class="row compact">
+          <span id="soundState" class="sub">Off</span>
+          <button id="soundToggle" class="toggle" aria-label="Key switch sound"></button>
+        </div>
+      </div>
+      <div class="row spread wrap">
+        <button id="openDryRun" data-icon="diff">Review changes</button>
+        <button id="openDiagnostics">Backups and diagnostics</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </dialog>
+    <dialog id="contribute" aria-labelledby="conTitle">
+      <div class="row spread">
+        <h2 id="conTitle">Contribution Guide</h2>
+        <button class="flat close" data-icon="x" aria-label="Close guide"></button>
+      </div>
+      <h3>Report a problem</h3>
+      <p>
+        Include your browser version, colorway, detected transport and the steps that reproduce the problem.
+        Remove personal profiles and raw captures from any examples.
+      </p>
+      <h3>Contribute code</h3>
+      <p>
+        Never add factory reset, firmware or other destructive commands. Say what you tested on a real
+        keyboard and what you did not. Run
+        <code>npm test</code> and <code>npm run build</code> before submitting a pull request.
+      </p>
+    </dialog>
+    <dialog id="dryRunDialog" aria-labelledby="dryRunTitle">
+      <div class="row spread dryrun-head">
+        <div>
+          <h2 id="dryRunTitle">Review changes</h2>
+          <span id="dryRunLead" class="sub"></span>
+        </div>
+        <button class="flat close" data-icon="x" aria-label="Close review"></button>
+      </div>
+      <div id="dryRunResult" class="hw-banner" role="alert" hidden>
+        <span class="hw-banner-dot" aria-hidden="true"></span>
+        <div class="hw-banner-copy">
+          <strong class="hw-banner-title"></strong>
+          <span class="hw-banner-detail sub"></span>
+        </div>
+        <div class="row compact hw-banner-actions"></div>
+      </div>
+      <div id="dryRunBody" class="dryrun-body"></div>
+      <div id="dryRunGate" class="dryrun-gate" data-icon="shield" hidden>
+        <div>
+          <strong id="writeModeState">Writing is locked</strong>
+          <span class="sub">Backed up first, checked after, and put back if anything fails. Locks again when you disconnect.</span>
+        </div>
+        <button id="writeModeToggle" type="button" class="toggle" aria-label="Allow writing to the keyboard" aria-pressed="false"></button>
+      </div>
+      <div id="dryRunProgress" class="dryrun-progress" role="status" aria-live="polite" hidden>
+        <div class="row spread">
+          <strong id="dryRunProgressText"></strong>
+          <button id="dryRunCancel" type="button" class="secondary">Cancel</button>
+        </div>
+        <progress id="dryRunProgressBar" max="100" value="0"></progress>
+      </div>
+      <div class="row spread wrap dryrun-foot">
+        <span id="dryRunFootNote" class="sub"></span>
+        <div class="row compact">
+          <button id="dryRunRestore" type="button" hidden>Restore Backup</button>
+          <button id="dryRunClose" type="button">Keep editing</button>
+          <button id="dryRunApply" type="button" class="primary" hidden>Apply</button>
+        </div>
+      </div>
+    </dialog>
+    <div id="selfDefinePop" class="self-define-pop" role="dialog" aria-label="Open Per-Key RGB" hidden>
+      <p>Switch to <strong>Per-Key RGB</strong> to customize colors?</p>
+      <div class="row self-define-actions">
+        <button id="selfDefineYes" class="primary" type="button">Yes</button>
+        <button id="selfDefineNo" type="button">No</button>
+      </div>
+    </div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="diagnostics" aria-labelledby="diagTitle">
+      <section class="heading">
+        <div>
+          <h2 id="diagTitle">Hardware diagnostics</h2>
+        </div>
+        <div class="actions">
+          <button id="help">Guide</button>
+          <button id="stability" class="secondary" hidden>Run 3 scans</button>
+          <button id="connect">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 3v5m6-5v5M5 8h14m-12 0v4a5 5 0 0 0 10 0V8m-5 9v5" /></svg
+            ><span>Connect</span>
+          </button>
+          <button id="cancel" class="secondary" hidden>Cancel read</button>
+          <button class="flat close" data-icon="x" aria-label="Close diagnostics"></button>
+        </div>
+      </section>
+      <div class="summary">
+        <strong id="state">Awaiting connection</strong>
+        <p id="message" role="status">
+          Choose the MK75 in the browser picker. Close the LINGBAO driver before scanning.
+        </p>
+      </div>
+      <section id="mapper" aria-labelledby="mapper-title" hidden>
+        <div class="compare-head">
+          <div class="mapper-title-row">
+            <h2 id="mapper-title">Continuous lighting mapper</h2>
+            <span id="mapper-badge" class="badge" data-state="idle">Ready</span>
+          </div>
+          <div class="trial-fields">
+            <label
+              >Chain
+              <select id="mapper-mode"></select
+            ></label>
+            <label
+              >Preset
+              <input
+                id="mapper-preset"
+                type="text"
+                maxlength="48"
+                placeholder="Optional first preset name (e.g. Wave)"
+                autocomplete="off"
+            /></label>
+            <label class="sound"><input id="mapper-sound" type="checkbox" checked /> Sound cue</label>
+          </div>
+        </div>
+        <div class="mapper-bar">
+          <p id="mapper-mode-note" class="caption"></p>
+          <div class="actions">
+            <button id="mapper-start">Start mapping</button>
+          </div>
+        </div>
+        <div id="mapper-prompt" class="prompt-card" hidden>
+          <div class="prompt-main">
+            <kbd id="mapper-shortcut">Hands off</kbd>
+            <div class="prompt-copy">
+              <div role="status">
+                <strong id="mapper-step-title">Capturing baseline</strong>
+                <p id="mapper-hint"></p>
+              </div>
+              <p id="mapper-drift" class="mismatch" hidden></p>
+              <p id="mapper-meta" class="caption"></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="mapper-skip" class="secondary" hidden>Skip step</button>
+            <button id="mapper-accept" class="secondary" hidden>Accept &amp; continue</button>
+            <button id="mapper-rebaseline" class="link" hidden>Re-baseline</button>
+          </div>
+        </div>
+        <div id="mapper-overview" class="offset-chips" hidden></div>
+        <div id="mapper-log" hidden>
+          <div class="compare-head">
+            <h3>Captured sequence</h3>
+            <div class="actions">
+              <button id="mapper-clear" class="link">Clear</button>
+              <button id="mapper-copy" class="secondary">Copy report</button>
+            </div>
+          </div>
+          <p id="mapper-summary" role="status"></p>
+          <div class="diff-scroll" tabindex="0" role="region" aria-label="Continuous mapping observations">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Preset</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Offsets &amp; values</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="caption">
+            Read-only polling via commands 07, 05 and 44. Recorded results stay copyable even if the receiver
+            disconnects or hits an error.
+          </p>
+        </div>
+        <label id="mapper-manual-copy" hidden
+          >Copy this report manually<textarea readonly rows="5"></textarea>
+        </label>
+        <span id="mapper-copy-status" role="status"></span>
+      </section>
+      <section id="comparison" aria-labelledby="compare-title" hidden>
+        <div class="compare-head">
+          <h2 id="compare-title">Lighting comparison</h2>
+          <div class="trial-fields">
+            <label id="preset-label"
+              >Preset
+              <input
+                id="preset"
+                type="text"
+                required
+                maxlength="48"
+                placeholder="e.g. Rainbow wave"
+                list="recent-presets"
+                autocomplete="off"
+              />
+              <datalist id="recent-presets"></datalist>
+            </label>
+            <label
+              >Test
+              <select id="adjustment"></select
+            ></label>
+          </div>
+        </div>
+        <ol class="capture-steps">
+          <li>Baseline</li>
+          <li>Change</li>
+          <li>Return</li>
+        </ol>
+        <div class="compare-controls">
+          <p id="instruction" role="status"></p>
+          <div class="actions">
+            <button id="restart" class="link">Start over</button>
+            <button id="capture" aria-describedby="instruction">Capture baseline</button>
+          </div>
+        </div>
+        <div id="results" hidden>
+          <div class="compare-head">
+            <strong id="diff-summary"></strong>
+            <button id="copy" class="secondary">Copy comparison</button>
+          </div>
+          <div class="diff-scroll" tabindex="0" role="region" aria-label="Changed lighting bytes">
+            <table>
+              <thead>
+                <tr>
+                  <th>Offset</th>
+                  <th>Baseline</th>
+                  <th>Changed</th>
+                  <th>Return</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="caption">
+            Offsets start at zero. Values are hexadecimal. The report includes only differences.
+          </p>
+        </div>
+        <section id="trials" aria-labelledby="trials-title" hidden>
+          <div class="compare-head">
+            <h3 id="trials-title">Brightness trials</h3>
+            <div class="actions">
+              <button class="link" id="clear-trials">Clear trials</button>
+              <button class="secondary" id="copy-trials">Copy trials</button>
+            </div>
+          </div>
+          <p id="coverage" role="status"></p>
+          <div class="diff-scroll" tabindex="0" role="region" aria-label="Recent brightness results">
+            <table>
+              <thead>
+                <tr>
+                  <th>Preset</th>
+                  <th>Test</th>
+                  <th>Return check</th>
+                  <th>Offset &amp; values</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="caption">
+            Last 20 results on this connection. Copy before reloading or unplugging. Only restored,
+            single-byte steps of ±1 count toward coverage.
+          </p>
+        </section>
+        <label id="manual-copy" hidden>Copy this text manually<textarea readonly rows="5"></textarea></label>
+        <span id="copy-status" role="status"></span>
+      </section>
+
+      <section id="hwWorkbench" class="hw-workbench" aria-label="Hardware sync, sweep readiness, and write safety"></section>
+      <div class="panels">
+        <section>
+          <h2>Device details</h2>
+          <dl>
+            <div>
+              <dt>Device ID</dt>
+              <dd id="vid">—</dd>
+            </div>
+            <div>
+              <dt>HID report</dt>
+              <dd id="hid">—</dd>
+            </div>
+            <div>
+              <dt>Model tag</dt>
+              <dd id="tag">—</dd>
+            </div>
+            <div>
+              <dt>Lighting block</dt>
+              <dd id="size">—</dd>
+            </div>
+          </dl>
+        </section>
+        <section>
+          <h2>Read checks <span id="count">0 / 4</span></h2>
+          <ol>
+            <li>Vendor interface</li>
+            <li>Transport ready</li>
+            <li>MK75 identity</li>
+            <li>Two matching lighting reads</li>
+          </ol>
+        </section>
+      </div>
+      <details hidden>
+        <summary>Lighting data · 128 bytes</summary>
+        <pre tabindex="0"></pre>
+      </details>
+      <section class="history" hidden>
+        <h2>Session activity <button class="link" id="clear">Clear activity</button></h2>
+        <ol></ol>
+      </section>
+    </dialog>
+    <dialog id="helpDialog" aria-labelledby="hidGuide">
+      <h2 id="hidGuide">Connect the MK75</h2>
+      <ol>
+        <li>Use desktop Chrome or Edge, and close the LINGBAO driver.</li>
+        <li>
+          Connect over 2.4 GHz (plug in the receiver), USB-C, or Bluetooth (pair it in Windows first), and set
+          the switch on the keyboard to match.
+        </li>
+        <li>Choose <strong>Connect</strong> at the top of the page and pick the MK75. If it sleeps, tap Shift.</li>
+      </ol>
+      <p>
+        Connecting reads every setting and saves a backup. Nothing is written until you allow it in
+        <strong>Review</strong> and choose Apply. WebMK75 never reads what you type.
+      </p>
+      <p>
+        <strong>Connect</strong> in this window starts the lighting inspector (2.4 GHz and Bluetooth).
+        <strong>Run 3 scans</strong> checks stability, <strong>Lighting comparison</strong> tests one setting,
+        and <strong>Continuous lighting mapper</strong> follows Fn shortcuts through every effect. Reports stay
+        copyable after a disconnect.
+      </p>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
