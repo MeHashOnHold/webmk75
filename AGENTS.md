@@ -10,6 +10,7 @@ Stage 8 · v0.6 beta, public on GitHub, live at <https://webmk75.pages.dev>. Clo
 |---|---|
 | [status](docs/status.md) | What is proven, untested or broken, and dated history |
 | [roadmap](docs/roadmap.md) | Stages, launch scope, extras after launch |
+| [patch-backlog](docs/patch-backlog.md) | Measured fixes not built yet, with numbers and risks |
 | [overview](docs/overview.md) | Purpose, terms, decisions, feature inventory |
 | [testing](docs/testing.md) | Setup, hardware checklist, sweep and comparison tools, troubleshooting |
 | [safety](docs/safety.md) | Write rules, blocked commands, recovery, audit findings. Read before touching writes |
