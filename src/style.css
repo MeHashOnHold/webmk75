@@ -1897,7 +1897,7 @@ dialog .link {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 1180px) {
+@media (max-width: 1180px), (max-width: 1300px) and (aspect-ratio < 0.95) {
   header > .divider:first-of-type,
   .description {
     display: none;
@@ -2320,10 +2320,12 @@ dialog .link {
     transition: none !important;
   }
 }
-@media (min-width: 706px) and (max-width: 870px) {
+@media (min-width: 801px) and (max-width: 870px) {
   header .profile label {
     display: inline;
   }
+}
+@media (min-width: 706px) and (max-width: 870px) {
   header:has(#pair[data-active]) .profile label,
   header:has(#pair[data-active]) #theme .samples {
     display: none;
@@ -2636,4 +2638,213 @@ dialog .link {
 }
 #dock .macro-use-row {
   grid-column: 1 / -1;
+}
+
+/* Between square and tall: the effect icons follow their tile */
+@media (aspect-ratio < 0.95) {
+  .effect svg {
+    width: 62%;
+    height: 46%;
+    max-height: none;
+  }
+}
+/* --- Tall windows, such as a monitor turned on its side ---
+   The panel is taller than its content here, so everything in it grows to use the room. */
+@media (aspect-ratio < 0.7) and (min-height: 1200px) {
+  main {
+    /* Title row plus a board at full width */
+    grid-template-rows: calc(45vw + 72px) minmax(0, 1fr);
+  }
+  #panel section {
+    max-width: none;
+  }
+  #panel h2 {
+    font-size: 20px;
+  }
+  #panel :is(.segment, .choices, #groups, #actions) button {
+    font-size: 13px;
+  }
+  #panel .segment button {
+    flex: 1;
+    height: 32px;
+  }
+
+  /* Lighting */
+  #lighting,
+  .lighting-layout,
+  .lighting-controls {
+    gap: 14px;
+  }
+  #effects {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    /* At most square tiles. What is left goes to the controls. */
+    flex: 1000 1 0;
+    max-height: 125cqw;
+  }
+  .effect {
+    flex-direction: column;
+    gap: 6%;
+    font-size: 14.5px;
+  }
+  .lighting-controls {
+    flex: 1 0 auto;
+    justify-content: space-evenly;
+  }
+  .adjustments {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-top: 16px;
+  }
+  .sliders {
+    gap: 16px;
+  }
+  .colorGroup {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px 0 0;
+    gap: 14px;
+  }
+  .control {
+    grid-template-columns: 116px 1fr 48px;
+    font-size: 14px;
+  }
+  .palette {
+    justify-content: space-between;
+  }
+  #panel .palette :is(.swatch, .picker) {
+    height: clamp(26px, 5.2cqw, 46px);
+  }
+  .palette output {
+    margin-left: 0;
+    min-width: 74px;
+    text-align: center;
+  }
+  .strip {
+    padding-top: 14px;
+    gap: 20px;
+  }
+  #sideModes {
+    flex: 1;
+    max-width: 75%;
+  }
+
+  /* Keymap: the selected key on top, then every action at full width */
+  .keys-layout,
+  .paint-layout,
+  .macros-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  #inspect {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 18px;
+  }
+  #actions {
+    grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  }
+
+  /* Per-key RGB: the list of colors takes free height */
+  #paint,
+  #macros {
+    min-height: 100%;
+  }
+  .paint-layout,
+  .macros-layout {
+    flex: 1;
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+  }
+  .paint-tools,
+  .paint-side {
+    gap: 16px;
+  }
+  .paint-side {
+    display: flex;
+    flex-direction: column;
+  }
+  .paint-side > .box:first-child {
+    flex: 1 1 auto;
+    min-height: 130px;
+    max-height: 440px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #paintUses {
+    max-height: none;
+    align-content: start;
+    contain: size; /* A long list scrolls here instead of stretching the page */
+  }
+  #groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #panel #groups button {
+    height: 38px;
+  }
+
+  /* Performance: one card per row */
+  .perf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .perf-tester {
+    grid-column: auto;
+  }
+  .perf-card {
+    padding: 16px;
+    gap: 16px;
+  }
+}
+@media (aspect-ratio < 0.7) and (min-height: 1200px) and (max-width: 699px) {
+  #effects {
+    max-height: 155cqw;
+  }
+}
+@media (aspect-ratio < 0.7) and (min-height: 1200px) and (min-width: 700px) {
+  #panel section:not(#lighting) {
+    zoom: 1.1;
+  }
+}
+@media (aspect-ratio < 0.7) and (min-height: 1200px) and (max-width: 800px) {
+  main {
+    /* The title takes two rows */
+    grid-template-rows: calc(45vw + 104px) minmax(0, 1fr);
+  }
+}
+/* Less height to share: the two sliders sit side by side */
+@media (0.5 < aspect-ratio < 0.7) and (min-height: 1200px) and (max-width: 999px),
+  (0.63 < aspect-ratio < 0.7) and (min-height: 1200px) {
+  .sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  .control {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+@media (aspect-ratio < 0.7) and (min-height: 1200px) and (min-width: 1000px) {
+  #panel section:not(#keys) {
+    zoom: 1.25;
+  }
+}
+@media (aspect-ratio < 0.7) and (min-height: 1200px) and (min-width: 1300px) {
+  #panel section:not(#keys) {
+    zoom: 1.5;
+  }
+  #panel #keys {
+    zoom: 1.4;
+  }
+}
+/* The Layer switch needs the room on the Keymap tab */
+@media (min-width: 661px) and (max-width: 800px) {
+  nav .tab {
+    padding: 0 6px;
+  }
+  .nav-tabs {
+    gap: 2px;
+  }
+  #reviewBtn .icon {
+    display: none;
+  }
 }
