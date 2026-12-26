@@ -200,8 +200,8 @@ function renderControls({armed, canApply, count, transport, sizes, sections}: Re
 
   btn('reviewBtn').disabled = !pending
   $('reviewBtn').classList.toggle('primary', !!pending)
-  $('reviewBtn').title = pending ? `Review ${plural(count)}` : 'Nothing to apply'
-  setText($('reviewLabel'), applying ? 'Applying…' : pending ? 'Review' : 'No changes')
+  $('reviewBtn').title = pending ? `See and apply ${plural(count)}` : 'Nothing to apply'
+  setText($('reviewLabel'), applying ? 'Applying…' : pending ? 'Apply' : 'No changes')
   $('reviewCount').hidden = !count
   setText($('reviewCount'), String(count))
   for (const tab of all('.tab')) {

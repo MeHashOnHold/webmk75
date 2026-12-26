@@ -17,7 +17,7 @@ Stop at the first failure and note the transport, the step and the exact message
 1. **Read.** Click **Connect**. Expect no warnings, and lighting and keymap that match the keyboard.
 2. **Save the backup.** Open **Settings → Backups and diagnostics** and click **Export** on the new backup.
 3. **Trial.** On the same page turn on **Allow writing to the keyboard**, change brightness by one step, then **Run reversible trial**. The light changes and returns.
-4. **Apply, one kind of change at a time.** Click **Review**, turn on the **Writing is locked** switch in that window, then **Apply**. Writing locks again after every disconnect. After each Apply, check the keyboard, reconnect, and confirm the value was kept:
+4. **Apply, one kind of change at a time.** Click **Apply**, turn on the **Writing is locked** switch in that window, then **Apply** there. Writing locks again after every disconnect. After each Apply, check the keyboard, reconnect, and confirm the value was kept:
    1. brightness, speed, effect, side light
    2. effect color (palette)
    3. one per-key color in Self-define
