@@ -669,6 +669,7 @@ function openTab(id: string) {
   $('layerBox').hidden = id !== 'keys'
   showDock(id)
   $('panel').scrollTop = 0
+  document.documentElement.scrollTop = 0 // Narrow windows scroll the page instead
   mark()
   const panels: Record<string, () => void> = {
     lighting,

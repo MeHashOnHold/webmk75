@@ -2649,8 +2649,9 @@ dialog .link {
   }
 }
 /* --- Tall windows, such as a monitor turned on its side ---
-   The panel is taller than its content here, so everything in it grows to use the room. */
-@media (aspect-ratio < 0.7) and (min-height: 1200px) {
+   The panel is taller than its content here, so everything in it grows to use the room.
+   Narrow windows with less height share this layout and scroll. See the end of this file. */
+@media (aspect-ratio < 0.7), (aspect-ratio < 0.95) and (max-height: 860px) {
   main {
     /* Title row plus a board at full width */
     grid-template-rows: calc(45vw + 72px) minmax(0, 1fr);
@@ -2846,5 +2847,134 @@ dialog .link {
   }
   #reviewBtn .icon {
     display: none;
+  }
+}
+
+/* --- Narrow windows without the height for everything ---
+   The page scrolls and the board stays in view. Nothing is squeezed to fit. */
+@media (aspect-ratio < 0.7) and (max-height: 1199px), (aspect-ratio < 0.95) and (max-height: 860px) {
+  html {
+    height: auto;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) var(--panel);
+  }
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    grid-template-rows: auto auto 1fr 38px;
+  }
+  header,
+  nav {
+    padding-block: 6px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  #studio {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    flex: none;
+  }
+  #stage {
+    flex: none;
+    height: min(45vw, 38vh);
+    margin-bottom: 6px;
+  }
+  #panel {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  #lighting {
+    height: auto;
+  }
+  #effects {
+    flex: none;
+    max-height: none;
+    grid-template-rows: none;
+    grid-auto-rows: 78px;
+  }
+  .effect {
+    font-size: 12px;
+  }
+  .paint-side > .box:first-child {
+    min-height: 0;
+    max-height: none;
+  }
+  #paintUses {
+    contain: none;
+    max-height: 340px;
+  }
+}
+/* One header row for as long as it fits */
+@media (max-width: 660px) {
+  header #theme {
+    font-size: 0;
+  }
+  /* The menu opens from the header's edge, so it fits wherever the button wraps to */
+  header {
+    position: relative;
+  }
+  header .theme {
+    position: static;
+  }
+  #colorways {
+    inset: calc(100% - 4px) 9px auto auto;
+  }
+}
+@media (min-width: 661px) and (max-width: 705px) {
+  nav .tab {
+    padding: 0 4px;
+  }
+}
+@media (max-width: 540px) {
+  /* Connect already says it */
+  .status[data-state='demo'] {
+    display: none;
+  }
+  #profile-trigger {
+    width: 96px;
+  }
+}
+@media (max-width: 440px) {
+  #panel .palette {
+    gap: 4px;
+  }
+  #panel .palette :is(.swatch, .picker) {
+    height: 23px;
+  }
+  .palette output {
+    min-width: 0;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 460px) {
+  .brand {
+    font-size: 0;
+  }
+}
+@media (max-width: 400px) {
+  #knobLabel {
+    display: none;
+  }
+  .effect {
+    white-space: normal;
+    font-size: 11px;
+  }
+}
+/* Near-square windows with short effect rows: the icon goes beside the name */
+@media (max-width: 1079px) and (max-height: 860px) and (aspect-ratio >= 0.95),
+  (0.95 <= aspect-ratio < 1.18) and (max-height: 860px) {
+  .effect {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .effect svg {
+    flex: none;
+    width: 27px;
+    height: 18px;
   }
 }
