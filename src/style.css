@@ -3291,6 +3291,16 @@ dialog .link {
 /* Near-square windows with short effect rows: the icon goes beside the name */
 @media (max-width: 1079px) and (max-height: 860px) and (aspect-ratio >= 0.95),
   (0.95 <= aspect-ratio < 1.18) and (max-height: 860px) {
+  /* Rows never get shorter than their text. A very small window scrolls the panel. */
+  #lighting {
+    height: auto;
+    min-height: 100%;
+  }
+  #effects {
+    flex: 1 0 auto;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(26px, 1fr);
+  }
   .effect {
     flex-direction: row;
     gap: 8px;
@@ -3299,6 +3309,20 @@ dialog .link {
     flex: none;
     width: 27px;
     height: 18px;
+  }
+}
+@media (max-width: 660px) and (max-height: 860px) and (aspect-ratio >= 0.95) {
+  /* No room beside the longest names. Border and color still mark the choice. */
+  .effect.on:after {
+    display: none;
+  }
+}
+@media (max-width: 460px) and (max-height: 860px) and (aspect-ratio >= 0.95) {
+  #effects {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .effect {
+    gap: 5px;
   }
 }
 @media (aspect-ratio < 0.95) and (max-height: 860px) and (max-width: 400px),
