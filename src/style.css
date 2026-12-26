@@ -425,6 +425,7 @@ header #pair {
     var(--shadow-sm);
 }
 .status:before,
+.live-badge:before,
 .dot {
   content: '';
   width: 8px;
@@ -1405,6 +1406,28 @@ dialog .link {
   font-size: clamp(19px, 1.65vw, 24px);
   color: var(--txt);
 }
+.title h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--ok);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 17%, var(--bar)), color-mix(in srgb, var(--ok) 7%, var(--bar)));
+  border: 1px solid color-mix(in srgb, var(--ok) 42%, var(--line));
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px var(--spec),
+    0 0 12px color-mix(in srgb, var(--ok) 16%, transparent);
+}
 .preview-controls .segment button {
   min-width: 42px;
   height: 28px;
@@ -2251,7 +2274,13 @@ dialog .link {
     column-gap: 4px;
   }
   .title h1 {
-    font-size: 17px;
+    font-size: 16px;
+    gap: 6px;
+  }
+  .live-badge {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 5px;
   }
   #knobLabel {
     display: none;
