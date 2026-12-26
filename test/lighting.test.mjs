@@ -11,10 +11,23 @@ let nextFrame
 let now = 0
 let drawn = []
 const click = (selector) => document.querySelector(selector).click()
+const set = (selector, value) => {
+  const input = document.querySelector(selector)
+  input.value = value
+  input.dispatchEvent(new dom.window.Event('input', {bubbles: true}))
+}
+// Runs the frame the preview asked for. Nothing asked for means the preview is at rest.
 function frame() {
+  assert.ok(nextFrame, 'the preview asked for a frame')
+  const run = nextFrame
+  nextFrame = undefined
   drawn = []
-  nextFrame(now += 1000)
+  run(now += 1000)
   return drawn
+}
+function settle() {
+  for (let left = 10; nextFrame && left; left--) frame()
+  assert.equal(nextFrame, undefined, 'the preview comes to rest')
 }
 before(async () => {
   dom = new JSDOM(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))
@@ -44,7 +57,7 @@ after(() => {
 test('Self-define glows in the painted colors, marked only while painting', () => {
   click('[data-tab=paint]')
   click('[data-key=Q]')
-  const {paint, light} = app.getCurrentProfile()
+  const {paint} = app.getCurrentProfile()
   const colors = Object.values(paint).sort()
   assert.ok(paint.Q)
   const glow = () => frame().map(({color}) => color).sort()
@@ -54,6 +67,37 @@ test('Self-define glows in the painted colors, marked only while painting', () =
   click('[data-tab=lighting]')
   assert.deepEqual(glow(), colors, 'every painted key still glows in its own color')
   assert.equal(document.querySelectorAll('.cap.painted').length, 0)
-  light.bright = 2
+  click('[data-side="3"]') // Solid, so nothing moves
+  settle()
+  set('#bright', 2)
   assert.ok(frame().every(({alpha}) => alpha === 0.5), 'the glow follows the brightness')
+})
+
+test('The preview rests when nothing moves and wakes for edits, keys, play and closed dialogs', () => {
+  click('[data-tab=lighting]')
+  click('[data-mode="11"]') // A still effect
+  click('[data-side="3"]')
+  settle()
+  set('#bright', 3)
+  frame()
+  settle()
+  click('[data-key=Q]')
+  frame()
+  settle()
+
+  click('[data-mode="1"]') // A moving effect
+  for (let i = 0; i < 5; i++) frame()
+  assert.ok(nextFrame, 'a playing effect keeps asking for frames')
+
+  const dialog = document.querySelector('#preferences')
+  dialog.setAttribute('open', '')
+  assert.deepEqual(frame(), [], 'nothing is drawn behind a dialog')
+  assert.equal(nextFrame, undefined)
+  dialog.removeAttribute('open')
+  dialog.dispatchEvent(new dom.window.Event('close'))
+  assert.ok(frame().length, 'closing the dialog draws again')
+  assert.ok(nextFrame, 'and the effect keeps playing')
+
+  click('#pause')
+  settle()
 })
