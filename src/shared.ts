@@ -1,3 +1,5 @@
+import {after} from './timer.ts'
+
 export const hexByte = (n: number) => n.toString(16).toUpperCase().padStart(2, '0')
 export const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -10,13 +12,13 @@ export function delay(ms: number, signal?: AbortSignal): Promise<void> {
   if (ms <= 0) return Promise.resolve()
   return new Promise((resolve, reject) => {
     const stop = () => {
-      clearTimeout(timer)
+      cancel()
       reject(signal?.reason)
     }
-    const timer = setTimeout(() => {
+    const cancel = after(ms, () => {
       signal?.removeEventListener('abort', stop)
       resolve()
-    }, ms)
+    })
     signal?.addEventListener('abort', stop, {once: true})
   })
 }
