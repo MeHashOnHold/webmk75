@@ -3,6 +3,7 @@ import {
   buildWirelessQuery, sum8, validateReply, type Operation, type Transport,
 } from '../protocol/index.ts'
 import {UnstableReadingError, closeDevice, delay, equalBytes, errorText, hasReport, hexByte} from '../shared.ts'
+import {after} from '../timer.ts'
 import {macroFields, parsePower, readOptional, targetFor, type SnapshotResult} from './blocks.ts'
 
 type RadioTransport = Exclude<Transport, 'wired'>
@@ -162,9 +163,9 @@ export async function readRadioBlock(
     }
   }
   const onAbort = () => cancelled.reject(signal?.reason)
-  const timers = [setTimeout(() => cancelled.reject(Error(
+  const timers = [after(timeoutMs, () => cancelled.reject(Error(
     `No complete reply (cmd=0x${hexByte(command)}, received=${collector.progress()}` +
-    `${bursts > 1 ? `, bursts=${bursts}` : ''}). Wake the keyboard and try again.`)), timeoutMs)]
+    `${bursts > 1 ? `, bursts=${bursts}` : ''}). Wake the keyboard and try again.`)))]
 
   // Multi-chunk replies overflow the keyboard's small BLE transmit queue in a phase-dependent pattern.
   // Stretching each re-send gap by 1-2 ms walks through every phase of Windows' 7.5-15 ms connection
@@ -175,10 +176,10 @@ export async function readRadioBlock(
     const large = LARGE_READS.includes(command)
     const gap = !bluetooth ? 1500 : large ? 360 : 210
     for (let k = 0, at = gap; at < timeoutMs - 250 && k < 30; at += gap + ++k * (large ? 2 : 1)) {
-      timers.push(setTimeout(() => {
+      timers.push(after(at, () => {
         bursts++
         send().catch(() => {}) // The timeout reports a link that stays silent.
-      }, at))
+      }))
     }
   }
   signal?.addEventListener('abort', onAbort, {once: true})
@@ -188,7 +189,7 @@ export async function readRadioBlock(
     work.catch(() => {})
     return (await Promise.race([work, cancelled.promise]))[0]
   } finally {
-    timers.forEach(clearTimeout)
+    timers.forEach(cancel => cancel())
     signal?.removeEventListener('abort', onAbort)
     device.removeEventListener('inputreport', onReport)
   }

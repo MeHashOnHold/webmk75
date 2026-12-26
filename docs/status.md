@@ -23,7 +23,7 @@ Tested revisions: 2.4 GHz 3001, Bluetooth 6701, USB-C 2008.
 - The 2026-12-25 USB-C read lists 10 notes about unknown actions, all in slots the editor has no key for (base 23, 29, 41, 47, 70, 75, 76, 85, 86, FN1 75). They are kept as they are. Decide before launch whether to hide them.
 - Automatic Apply is tested on the simulated keyboard only.
 - Not tried: remapping the wheel, pressing a macro key or changing the palette over 2.4 GHz and Bluetooth, unplugging the receiver or losing Bluetooth during a write.
-- A hidden or covered window makes Bluetooth very slow (Apply over 1.5 min, one failed read), because browsers slow the timers of hidden pages. The app only asks to keep the window in view.
+- A hidden or covered window makes Bluetooth very slow (Apply over 1.5 min, one failed read), because browsers slow the timers of hidden pages. Waits now also run in a worker (`src/timer.ts`), which keeps its pace in simulation. Not yet tried on the keyboard, so the app still asks to keep the window in view.
 - A restore cannot empty macro memory. If the backup had no macros, macros written later stay stored with no key using them.
 - In "Until any key is pressed" the page did not receive the Shift press that should have stopped the macro. Either the keyboard swallows it or something else stopped it.
 
