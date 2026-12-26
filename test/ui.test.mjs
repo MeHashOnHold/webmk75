@@ -269,6 +269,46 @@ test('editor previews changes, guards recovery keys, simulates macros and keeps 
   click('[data-tab=paint]')
   click('[data-tab=macros]')
   assert.ok(q('#dock #simulate'))
+  // Editing a step only touches the rows it has to. The result must equal a full rebuild.
+  window.Element.prototype.scrollIntoView = () => {}
+  const steps = () => app.getCurrentProfile().macros[0].steps
+  const rows = () => all('#timeline .step').map((row) => [
+    row.querySelector('small').textContent,
+    ...[...row.querySelectorAll('.select-trigger')].flatMap((b) => [b.ariaLabel, b.textContent]),
+    row.querySelector('input')?.value,
+    row.querySelector('.flat').ariaLabel,
+  ])
+  const sameAsRebuilt = (what) => {
+    const shown = rows()
+    click('[data-tab=macros]')
+    assert.deepEqual(shown, rows(), what)
+    assert.equal(shown.length, steps().length, what)
+  }
+  const before = structuredClone(steps())
+  const first = q('#timeline .step')
+  click('#addStep')
+  assert.equal(q('#timeline .step'), first, 'adding a step keeps the rows before it')
+  sameAsRebuilt('added')
+  const eventKey = q('#timeline .step .select-trigger[aria-label="Event key"]')
+  assert.equal(eventKey.previousElementSibling.options.length, 1, 'the key list waits until it is opened')
+  eventKey.click()
+  const items = all('.select-menu [role=option]')
+  assert.equal(items.length, eventKey.previousElementSibling.options.length)
+  assert.ok(items.length > 100)
+  assert.equal(q('.select-menu [aria-selected=true]').textContent, steps()[0][1])
+  items.find((item) => item.textContent === 'J').click()
+  assert.deepEqual([steps()[0], eventKey.textContent], [[0, 'J'], 'J'])
+  const kind = q('#timeline .step select')
+  kind.selectedIndex = 2
+  kind.dispatchEvent(new window.Event('change'))
+  assert.deepEqual(steps()[0], [2, 'J'], 'a new step type keeps the chosen key')
+  sameAsRebuilt('changed')
+  all('#timeline .step .flat')[1].click()
+  assert.equal(steps().length, before.length)
+  sameAsRebuilt('removed')
+  for (let i = 0; i < 4; i++) click('#undo')
+  assert.deepEqual(steps(), before)
+  sameAsRebuilt('undone')
   click('#simulate')
   assert.ok(q('[data-key=Space].pressed'))
   for (const delay of [95, 300, 95]) t.mock.timers.tick(delay)

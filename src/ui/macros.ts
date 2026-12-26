@@ -4,7 +4,7 @@ import {EXTRA_KEY_NAMES, KEY_NAMES, MACRO_PREFIX} from '../key-actions.ts'
 import {macroProblem} from '../hardware/profile-mapper.ts'
 import {MAX_MACRO_BYTES} from '../protocol/index.ts'
 import {keys} from './keyboard-renderer.ts'
-import {bytes, loops, loopCodes} from './mk75-data.ts'
+import {bytes, loops, loopCodes, type Step} from './mk75-data.ts'
 import {press, release, releaseSource} from './lighting-engine.ts'
 import {p, change} from './profiles.ts'
 import {MAX_MACRO_STEPS} from './storage.ts'
@@ -107,6 +107,75 @@ function bounded(e: HTMLInputElement) {
   e.value = String(n)
   return n
 }
+/** Rebuilds the rows from step `from` on. Rows before it stay, so an edit near the end of a long macro is cheap. */
+function drawSteps(from: number) {
+  const {steps} = macro(),
+    timeline = $('timeline')
+  while (timeline.children.length > from) timeline.lastElementChild!.remove()
+  timeline.append(...steps.slice(from).map((_, i) => stepRow(steps, from + i)))
+}
+function stepRow(steps: Step[], i: number) {
+  const [type, val] = steps[i],
+    row = el('div', 'step'),
+    kind = el('select'),
+    v = el(type === 1 ? 'input' : 'select')
+  kind.ariaLabel = 'Step ' + (i + 1)
+  options(kind, loops)
+  kind.selectedIndex = type
+  kind.onchange = () => {
+    const t = kind.selectedIndex
+    if (type === 1 && t !== 1 && bytes(p.macros) > MAX_MACRO_BYTES - 4) {
+      kind.selectedIndex = 1
+      syncSelect(kind)
+      flash('Macro budget reached')
+      return
+    }
+    stop()
+    steps[i] = t === 1 ? [1, 200] : [t === 0 ? 0 : 2, type === 1 ? 'Space' : String(steps[i][1])]
+    change()
+    const focused = row.contains(document.activeElement)
+    const next = stepRow(steps, i)
+    row.replaceWith(next)
+    updateBudget()
+    if (focused) next.querySelector<HTMLButtonElement>('.select-trigger')?.focus()
+  }
+  if (type === 1) {
+    number(v as HTMLInputElement, val, 1, 1048575)
+    v.ariaLabel = 'Delay in milliseconds'
+  } else {
+    options(v as HTMLSelectElement, [val])
+    v.ariaLabel = 'Event key'
+  }
+  v.onchange = () => {
+    stop()
+    steps[i][1] = type === 1 ? bounded(v as HTMLInputElement) : v.value
+    change()
+    updateBudget()
+  }
+  const del = button(
+    '',
+    () => {
+      stop()
+      steps.splice(i, 1)
+      change()
+      drawSteps(i)
+      updateBudget()
+    },
+    'flat',
+  )
+  del.ariaLabel = 'Remove step ' + (i + 1)
+  del.append(icon('x'))
+  row.append(el('small', 'mono', String(i + 1).padStart(2, '0')), kind, v, del)
+  customSelect(kind)
+  if (v instanceof window.HTMLSelectElement) {
+    customSelect(v, () => {
+      const {value} = v
+      options(v, names)
+      v.value = value
+    })
+  }
+  return row
+}
 export function macroPanel() {
   stop()
   const m = macro()
@@ -122,58 +191,8 @@ export function macroPanel() {
   syncSelect($('loop'))
   $('cycles').hidden = m.loop !== 1
   $('cycles').value = String(m.cycles)
-  $('timeline').replaceChildren(
-    ...m.steps.map(([type, val], i) => {
-      const row = el('div', 'step'),
-        kind = el('select'),
-        v = el(type === 1 ? 'input' : 'select')
-      kind.ariaLabel = 'Step ' + (i + 1)
-      options(kind, loops)
-      kind.selectedIndex = type
-      kind.onchange = () => {
-        const t = kind.selectedIndex
-        if (type === 1 && t !== 1 && bytes(p.macros) > MAX_MACRO_BYTES - 4) {
-          kind.selectedIndex = 1
-          flash('Macro budget reached')
-          return
-        }
-        m.steps[i] = t === 1 ? [1, 200] : [t === 0 ? 0 : 2, type === 1 ? 'Space' : val]
-        change()
-        const focused = row.contains(document.activeElement)
-        macroPanel()
-        if (focused) $('timeline').children[i]?.querySelector<HTMLButtonElement>('.select-trigger')?.focus()
-      }
-      if (type === 1) {
-        number(v as HTMLInputElement, val, 1, 1048575)
-        v.ariaLabel = 'Delay in milliseconds'
-      } else {
-        options(v as HTMLSelectElement, names)
-        v.value = val
-        v.ariaLabel = 'Event key'
-      }
-      v.onchange = () => {
-        stop()
-        m.steps[i][1] = type === 1 ? bounded(v as HTMLInputElement) : v.value
-        change()
-        updateBudget()
-      }
-      const del = button(
-        '',
-        () => {
-          m.steps.splice(i, 1)
-          change()
-          macroPanel()
-        },
-        'flat',
-      )
-      del.ariaLabel = 'Remove step ' + (i + 1)
-      del.append(icon('x'))
-      row.append(el('small', 'mono', String(i + 1).padStart(2, '0')), kind, v, del)
-      customSelect(kind)
-      if (v instanceof window.HTMLSelectElement) customSelect(v)
-      return row
-    }),
-  )
+  $('timeline').replaceChildren()
+  drawSteps(0)
   updateBudget()
   const label = MACRO_PREFIX + m.name
   const uses = p.maps.flatMap((map, layer) =>
@@ -181,6 +200,7 @@ export function macroPanel() {
   $('macroUse').textContent = uses.length ? `Plays on ${uses.join(', ')}` : 'Not on any key yet'
 }
 $('addStep').onclick = () => {
+  stop()
   const a = macro().steps,
     prev = a.at(-1)
   a.push(
@@ -191,7 +211,8 @@ $('addStep').onclick = () => {
         : [2, String(a.findLast((x) => x[0] === 0)?.[1] || 'Space')],
   )
   change()
-  macroPanel()
+  drawSteps(a.length - 1)
+  updateBudget()
   $('timeline').lastElementChild!.scrollIntoView({block: 'nearest'})
 }
 $('macroList').onchange = () => {
