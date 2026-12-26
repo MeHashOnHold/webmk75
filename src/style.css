@@ -2848,3 +2848,461 @@ dialog .link {
     display: none;
   }
 }
+
+/* --- Compact: narrow windows with little height ---
+   Everything fits on one screen. Only long lists scroll, inside their own box.
+   Hidden here: controls that Settings or the Side light row also have. */
+@media (aspect-ratio < 0.95) and (max-height: 860px), (aspect-ratio < 0.7) and (max-height: 1199px) {
+  body {
+    grid-template-rows: auto auto minmax(0, 1fr) 28px;
+  }
+  header,
+  nav {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 5px 9px;
+    position: relative;
+  }
+  header button,
+  header .status {
+    height: 29px;
+  }
+  #pair {
+    flex: none;
+  }
+  /* A long connection name shortens before anything else does */
+  #status {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 27px;
+  }
+  #status:before {
+    display: none;
+  }
+  header .profile {
+    margin-left: auto;
+  }
+  #profile-trigger {
+    width: 100px;
+  }
+  header #theme {
+    font-size: 0;
+  }
+  #theme .samples {
+    display: flex;
+  }
+  header .theme {
+    position: static;
+  }
+  #colorways {
+    inset: calc(100% - 4px) 9px auto auto;
+  }
+
+  /* The tabs keep the bar. Layer and the edit buttons move down into the title row. */
+  nav {
+    z-index: 5;
+    padding-block: 3px;
+  }
+  .nav-tabs {
+    width: 100%;
+    margin: 0;
+    justify-content: space-between;
+  }
+  nav .tab {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+  .nav-actions,
+  .nav-left {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 9px;
+    margin: 0;
+    gap: 5px;
+  }
+  .nav-left {
+    right: auto;
+    left: 9px;
+  }
+  .nav-actions :is(.icon-btn, #reviewBtn, #save, .battery-pill) {
+    height: 27px;
+  }
+  .nav-actions .icon-btn {
+    width: 27px;
+  }
+  #reviewBtn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #reviewBtn .icon {
+    display: none;
+  }
+  #reviewBtn:enabled #reviewLabel {
+    display: inline;
+  }
+  nav:has(#layerBox:not([hidden])) ~ main .title h1 {
+    display: none;
+  }
+  nav:has(#layerBox:not([hidden])) ~ main .title {
+    padding-left: 104px;
+  }
+
+  main {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .title {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    height: 27px;
+    margin: 5px 9px 0;
+  }
+  .title h1 {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .live-badge {
+    height: 24px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .preview-controls > :not(#knob, #pause) {
+    display: none;
+  }
+  #pause {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    padding: 0;
+  }
+  #stage {
+    flex: none;
+    height: min(43vw, 34vh);
+    margin-bottom: 2px;
+  }
+
+  #panel {
+    padding: 8px 9px;
+  }
+  #panel section {
+    height: 100%;
+    min-height: 0;
+    gap: 7px;
+  }
+  #panel h2 {
+    font-size: 15px;
+  }
+  #panel section > .row:first-child {
+    min-height: 24px;
+  }
+  #panel section > .row:first-child button {
+    height: 24px;
+  }
+  .box {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  /* Lighting */
+  .lighting-layout,
+  .lighting-controls {
+    gap: 7px;
+  }
+  #effects {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .effect {
+    flex-direction: column;
+    gap: 3px;
+    padding: 2px;
+    font-size: 11.5px;
+    letter-spacing: -0.1px;
+  }
+  .effect svg {
+    width: 60%;
+    height: 44%;
+    max-height: none;
+  }
+  .adjustments {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding-top: 7px;
+  }
+  .sliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .control {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  .control :is(label, output) {
+    font-size: 12px;
+  }
+  /* Effect color: dots and mode on one row */
+  .colorGroup {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 7px 0 0;
+  }
+  .color-head {
+    order: 2;
+  }
+  .color-head h3,
+  .colorGroup output {
+    display: none;
+  }
+  .colorGroup .palette {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .colorGroup :is(.swatch, .picker) {
+    height: clamp(18px, 5cqw, 27px);
+  }
+  .strip {
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding-top: 7px;
+  }
+  .strip h3 {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  #sideModes {
+    flex: 1;
+    max-width: 420px;
+  }
+  #sideModes button,
+  #brush button {
+    flex: 1;
+    padding: 0 4px;
+  }
+
+  /* Keymap: only the list of actions scrolls */
+  .keys-layout,
+  .keys-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+    gap: 7px;
+  }
+  .keys-meta {
+    gap: 5px;
+  }
+  #inspect {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 12px;
+    padding: 5px 8px;
+  }
+  #inspect kbd {
+    height: 32px;
+    min-width: 40px;
+    font-size: 13px;
+  }
+  #inspect strong {
+    margin-top: 0;
+  }
+  #guard {
+    font-size: 11.5px;
+  }
+  #changedKeys {
+    max-height: 28px;
+  }
+  .keys-picker-head {
+    flex-wrap: nowrap;
+  }
+  .keys-picker-head h3 {
+    white-space: nowrap;
+  }
+  .keys-picker-head input {
+    height: 28px;
+  }
+  #keys .choices button {
+    height: 25px;
+    padding: 0 8px;
+  }
+  #actions {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    align-content: start;
+    scrollbar-width: thin;
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+    gap: 5px;
+  }
+  #actions button {
+    padding: 3px 5px;
+    font-size: 11.5px;
+  }
+
+  /* Per-key RGB: only a long list of colors scrolls */
+  .paint-layout,
+  .paint-side {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+  .paint-tools {
+    gap: 8px;
+  }
+  .paint-tools > p,
+  .paint-summary > p,
+  .paint-summary small {
+    display: none;
+  }
+  #groups {
+    grid-template-columns: repeat(6, auto);
+    gap: 5px;
+  }
+  #groups button {
+    padding: 0 4px;
+    font-size: 11.5px;
+  }
+  .paint-side > .box:first-child {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #paintUses {
+    max-height: none;
+    align-content: start;
+  }
+  .paint-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .paint-summary button:not(.toggle) {
+    height: 28px;
+  }
+
+  /* Macros: only a long timeline scrolls */
+  .macros-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+  .macros-config {
+    flex: none;
+  }
+  .macros-timeline {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #macros .row {
+    flex-wrap: nowrap;
+  }
+  #macros :is(button, input, .select-trigger) {
+    height: 28px;
+  }
+  #timeline {
+    overflow: auto;
+    min-height: 0;
+    gap: 5px;
+    scrollbar-width: thin;
+  }
+
+  /* Performance */
+  .perf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .perf-tester {
+    grid-column: 1 / -1;
+  }
+  .perf-card .select-trigger {
+    min-width: 84px;
+    height: 28px;
+  }
+
+  footer {
+    font-size: 11px;
+    padding-inline: 9px;
+  }
+  .footer-links {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .footer-note,
+  footer .divider {
+    display: none;
+  }
+  .footer-btn,
+  .footer-badge {
+    height: 21px;
+    font-size: 11px;
+  }
+}
+@media (aspect-ratio < 0.95) and (max-height: 860px) and (max-width: 540px),
+  (aspect-ratio < 0.7) and (max-height: 1199px) and (max-width: 540px) {
+  .brand {
+    font-size: 0;
+  }
+  nav .tab {
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+}
+@media (aspect-ratio < 0.95) and (max-height: 860px) and (max-width: 460px),
+  (aspect-ratio < 0.7) and (max-height: 1199px) and (max-width: 460px) {
+  /* The Connect / Disconnect button carries the state */
+  #status {
+    display: none;
+  }
+  /* Only the badge is left of the title */
+  .title h1 {
+    font-size: 0;
+  }
+  #effects {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+  .control svg {
+    display: none;
+  }
+  .perf-card label {
+    font-size: 12px;
+  }
+}
+/* Near-square windows with short effect rows: the icon goes beside the name */
+@media (max-width: 1079px) and (max-height: 860px) and (aspect-ratio >= 0.95),
+  (0.95 <= aspect-ratio < 1.18) and (max-height: 860px) {
+  .effect {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .effect svg {
+    flex: none;
+    width: 27px;
+    height: 18px;
+  }
+}
+@media (aspect-ratio < 0.95) and (max-height: 860px) and (max-width: 400px),
+  (aspect-ratio < 0.7) and (max-height: 1199px) and (max-width: 400px) {
+  #profile-trigger {
+    width: 74px;
+  }
+}
