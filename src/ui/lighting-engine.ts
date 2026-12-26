@@ -13,10 +13,12 @@ export function resumeAnimation() {
   if (!paused) return
   paused = false
   playState()
+  redraw()
 }
 $('pause').onclick = () => {
   paused = !paused
   playState()
+  redraw()
 }
 playState()
 let pulses: {x: number; y: number; start: number}[] = []
@@ -28,6 +30,18 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v)),
 let paintRevision = 0
 export function invalidatePaint() {
   paintRevision++
+  redraw()
+}
+let draw: FrameRequestCallback | undefined
+let queued = false
+/**
+ * Draws the board on the next frame. Frames repeat on their own only while something moves,
+ * so call this after any change to the draft's lighting, the open tab or a key press.
+ */
+export function redraw() {
+  if (queued || !draw) return
+  queued = true
+  window.requestAnimationFrame(draw)
 }
 export function animate(painting: () => boolean) {
   if (!window.requestAnimationFrame) return
@@ -71,10 +85,13 @@ export function animate(painting: () => boolean) {
   let nextFrame = 0
 
   function tick(now: number) {
-    window.requestAnimationFrame(tick)
-    if (now + 0.5 < nextFrame) return
+    queued = false
+    if (document.querySelector('dialog[open]')) return // The board is dimmed and out of reach. Closing it redraws.
+    if (now + 0.5 < nextFrame) {
+      redraw()
+      return
+    }
     nextFrame = (now - nextFrame >= interval ? now : nextFrame) + interval
-    if (document.querySelector('dialog[open]')) return // The board is dimmed and out of reach
     const l = p.light,
       m = painting() ? 18 : l.mode,
       speedIdx = Math.min(4, Math.max(0, Math.round(l.speed))),
@@ -87,6 +104,7 @@ export function animate(painting: () => boolean) {
       ambient = m !== 19 && (m === 18 || l.bright > 0)
     pulses = pulses.filter((q) => now - q.start < pulseMs)
     const animated = (m > 0 && m < 18 && m !== 11) || p.side === 1 || p.side === 2 || p.side === 4
+    if (pulses.length || (animated && !paused)) redraw()
     const frame = [
       m,
       painting(),
@@ -221,7 +239,9 @@ export function animate(painting: () => boolean) {
       $(id).style.setProperty('--rgb', strip)
     }
   }
-  window.requestAnimationFrame(tick)
+  draw = tick
+  document.addEventListener('close', redraw, true) // Sent by a dialog
+  redraw()
 }
 const held = new Map<Key, Set<string>>()
 export function press(k: Key, source = 'tap') {
@@ -232,6 +252,7 @@ export function press(k: Key, source = 'tap') {
   k.b.classList.add('pressed')
   pulses.push({x: k.x, y: k.y, start: performance.now()})
   pulses = pulses.slice(-4)
+  redraw()
   if (source === 'tap') setTimeout(() => release(k, source), 145)
 }
 export function release(k: Key, source: string) {

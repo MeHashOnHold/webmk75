@@ -14,7 +14,7 @@ import {
   p, change, endGesture, setupProfiles, undo, redo, canUndo, canRedo, loadHardwareLighting, loadHardwareProfile,
 } from './profiles.ts'
 import {playing, stop, stopOnInput, macroPanel, resetMacro} from './macros.ts'
-import {animate, invalidatePaint, press, release, releaseSource, resumeAnimation} from './lighting-engine.ts'
+import {animate, invalidatePaint, press, redraw, release, releaseSource, resumeAnimation} from './lighting-engine.ts'
 import {setupKnob, syncKnob} from './knob.ts'
 import {art} from './glyphs.ts'
 import {createBrandIcon} from './brand-icon.ts'
@@ -670,6 +670,7 @@ function openTab(id: string) {
   showDock(id)
   $('panel').scrollTop = 0
   mark()
+  redraw()
   const panels: Record<string, () => void> = {
     lighting,
     keys: inspect,
@@ -716,6 +717,7 @@ setupProfiles({
   refresh,
   stop,
   onChange() {
+    redraw()
     syncHistoryUi()
     refreshReview()
   },
