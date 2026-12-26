@@ -1817,7 +1817,8 @@ dialog .link {
   margin: 0;
 }
 #dock {
-  flex: 1 0 auto;
+  /* Room for the tallest group, Lighting, on every tab. The board then keeps its size when tabs change. */
+  flex: 1 0 calc(86px + 15vh);
   display: grid;
   align-content: center;
   background: var(--panel);
