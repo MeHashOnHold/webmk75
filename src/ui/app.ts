@@ -720,7 +720,7 @@ setupProfiles({
     refreshReview()
   },
 })
-document.querySelectorAll('select').forEach(customSelect)
+document.querySelectorAll('select').forEach((select) => customSelect(select))
 syncBattery()
 syncSoundUi()
 syncHistoryUi()

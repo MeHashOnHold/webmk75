@@ -14,8 +14,9 @@ export function syncSelect(select: HTMLSelectElement) {
 }
 
 // Keep form values, option lists and change handlers on the original select.
-// Build options only while open, including for long macro timelines.
-export function customSelect(select: HTMLSelectElement) {
+// Build menu items only while open. A long list can also hold just its chosen option until then:
+// `fill` adds the rest on first use and keeps the choice.
+export function customSelect(select: HTMLSelectElement, fill?: () => void) {
   const trigger = el('button', 'select-trigger ' + select.className)
   trigger.type = 'button'
   trigger.id = (select.id || 'step-' + ++serial) + '-trigger'
@@ -79,6 +80,8 @@ export function customSelect(select: HTMLSelectElement) {
   }
   function open() {
     dismiss?.()
+    fill?.()
+    fill = undefined
     if (select.disabled || !select.length) return
     const rect = trigger.getBoundingClientRect()
     const below = window.innerHeight - rect.bottom
